@@ -3,11 +3,6 @@ packages:
   - "apps/*"
   - "examples/*"
 
-packages:
-  - "packages/*"
-  - "apps/*"
-  - "examples/*"
-
 minimumReleaseAge: 0
 
 allowBuilds:
