@@ -7,7 +7,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const p = pages.find((x) => x.slug === slug);
-  return { title: p ? `${p.title}Unistore Docs` : 'Not found' };
+  return { title: p ? `${p.title}- Unistore Docs` : 'Not found' };
 }
 export default async function Page({ params }) {
   const { slug } = await params;

@@ -3,7 +3,7 @@ import './style.css';
 import { RootProvider } from 'fumadocs-ui/provider/next';
 import { pages } from '../lib/content';
 export const metadata = {
-  title: '- Unistore Docs',
+  title: 'Unistore Docs',
   description: 'Documentation for the unified cloud storage SDK.',
 };
 export default function Layout({ children }) {
@@ -22,7 +22,7 @@ export default function Layout({ children }) {
             <span className="top-divider" />
             <span className="top-title">DOCUMENTATION</span>
             <div className="top-right">
-              <a href="/introduction">Docs</a>
+              <a href="https://unistore-docs.vercel.app/">Docs</a>
               <a href="https://github.com/topics/object-storage">GitHub ↗</a>
             </div>
           </header>
