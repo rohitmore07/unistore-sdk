@@ -25,10 +25,13 @@ Open http://localhost:3000. The playground defaults to an explicitly labeled in-
 ```ts
 import { createStorage } from '@unistore/core';
 import { s3 } from '@unistore/s3';
-const storage = createStorage({ provider: s3({
-  bucket: process.env.AWS_BUCKET!, region: process.env.AWS_REGION!,
-  // Credentials are optional: AWS's default credential chain is used if omitted.
-}) });
+const storage = createStorage({
+  provider: s3({
+    bucket: process.env.AWS_BUCKET!,
+    region: process.env.AWS_REGION!,
+    // Credentials are optional: AWS's default credential chain is used if omitted.
+  }),
+});
 await storage.upload({ key: 'hello.txt', body: 'Hello, world!', contentType: 'text/plain' });
 const file = await storage.download({ key: 'hello.txt' });
 console.log(new TextDecoder().decode(file.body));
@@ -65,10 +68,12 @@ GCS V4 signed URLs need signing-capable credentials. Multipart is not implemente
 ```ts
 import { createStorage } from '@unistore/core';
 import { azure } from '@unistore/azure';
-const storage = createStorage({ provider: azure({
-  container: process.env.AZURE_CONTAINER!,
-  connectionString: process.env.AZURE_STORAGE_CONNECTION_STRING!,
-}) });
+const storage = createStorage({
+  provider: azure({
+    container: process.env.AZURE_CONTAINER!,
+    connectionString: process.env.AZURE_STORAGE_CONNECTION_STRING!,
+  }),
+});
 await storage.upload({ key: 'hello.txt', body: 'Hello from Azure' });
 ```
 
@@ -80,12 +85,17 @@ You can instead supply `accountUrl` and an Azure `StorageSharedKeyCredential` or
 import { createStorage, migrateStorage } from '@unistore/core';
 import { s3 } from '@unistore/s3';
 import { gcs } from '@unistore/gcs';
-const source = createStorage({ provider: s3({ bucket: process.env.SOURCE_BUCKET!, region: process.env.AWS_REGION! }) });
+const source = createStorage({
+  provider: s3({ bucket: process.env.SOURCE_BUCKET!, region: process.env.AWS_REGION! }),
+});
 const destination = createStorage({ provider: gcs({ bucket: process.env.GCS_BUCKET! }) });
 const report = await migrateStorage({
-  source, destination, prefix: 'images/', retries: 2,
+  source,
+  destination,
+  prefix: 'images/',
+  retries: 2,
   completedKeys: [], // supply previously persisted completed keys to resume
-  onProgress: event => console.log(event.key, event.status),
+  onProgress: (event) => console.log(event.key, event.status),
 });
 console.log(report.completed, report.failed, report.skipped);
 ```

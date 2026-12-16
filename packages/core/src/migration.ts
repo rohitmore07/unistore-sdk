@@ -1,7 +1,14 @@
 import { createHash } from 'node:crypto';
 import type { StorageProvider } from './index.js';
 
-export interface MigrationProgress { key: string; status: 'completed' | 'failed' | 'skipped'; completed: number; failed: number; skipped: number; error?: unknown }
+export interface MigrationProgress {
+  key: string;
+  status: 'completed' | 'failed' | 'skipped';
+  completed: number;
+  failed: number;
+  skipped: number;
+  error?: unknown;
+}
 export interface MigrationOptions {
   source: StorageProvider;
   destination: StorageProvider;
@@ -14,14 +21,20 @@ export interface MigrationOptions {
   verifyChecksum?: boolean;
   onProgress?: (progress: MigrationProgress) => void;
 }
-export interface MigrationReport { completed: string[]; failed: { key: string; error: unknown }[]; skipped: string[] }
+export interface MigrationReport {
+  completed: string[];
+  failed: { key: string; error: unknown }[];
+  skipped: string[];
+}
 
 /** Sequential, buffered copy. A listing failure rejects the migration; individual file failures are reported. */
 export async function migrateStorage(options: MigrationOptions): Promise<MigrationReport> {
   const { source, destination, prefix, onProgress } = options;
-  if (source === destination) throw new Error('Source and destination must be different storage instances');
+  if (source === destination)
+    throw new Error('Source and destination must be different storage instances');
   const retries = options.retries ?? 2;
-  if (!Number.isInteger(retries) || retries < 0 || retries > 10) throw new Error('retries must be an integer from 0 to 10');
+  if (!Number.isInteger(retries) || retries < 0 || retries > 10)
+    throw new Error('retries must be an integer from 0 to 10');
   const already = new Set(options.completedKeys ?? []);
   const report: MigrationReport = { completed: [], failed: [], skipped: [] };
   let cursor: string | undefined;
@@ -33,7 +46,13 @@ export async function migrateStorage(options: MigrationOptions): Promise<Migrati
       const key = object.key;
       if (already.has(key)) {
         report.skipped.push(key);
-        onProgress?.({ key, status: 'skipped', completed: report.completed.length, failed: report.failed.length, skipped: report.skipped.length });
+        onProgress?.({
+          key,
+          status: 'skipped',
+          completed: report.completed.length,
+          failed: report.failed.length,
+          skipped: report.skipped.length,
+        });
         continue;
       }
       let failure: unknown;
@@ -41,24 +60,39 @@ export async function migrateStorage(options: MigrationOptions): Promise<Migrati
       for (let attempt = 0; attempt <= retries; attempt++) {
         try {
           const file = await source.download({ key });
-          await destination.upload({ key, body: file.body, contentType: file.metadata.contentType, metadata: file.metadata.metadata });
+          await destination.upload({
+            key,
+            body: file.body,
+            contentType: file.metadata.contentType,
+            metadata: file.metadata.metadata,
+          });
           if (options.verifyChecksum !== false) {
             const copied = await destination.download({ key });
-            if (hash(file.body) !== hash(copied.body)) throw new Error(`Checksum mismatch for ${key}`);
+            if (hash(file.body) !== hash(copied.body))
+              throw new Error(`Checksum mismatch for ${key}`);
           }
           success = true;
           break;
         } catch (error) {
           failure = error;
-          if (attempt < retries) await new Promise(resolve => setTimeout(resolve, Math.min(100 * 2 ** attempt, 2000)));
+          if (attempt < retries)
+            await new Promise((resolve) => setTimeout(resolve, Math.min(100 * 2 ** attempt, 2000)));
         }
       }
       if (success) report.completed.push(key);
       else report.failed.push({ key, error: failure });
-      onProgress?.({ key, status: success ? 'completed' : 'failed', completed: report.completed.length, failed: report.failed.length, skipped: report.skipped.length, ...(success ? {} : { error: failure }) });
+      onProgress?.({
+        key,
+        status: success ? 'completed' : 'failed',
+        completed: report.completed.length,
+        failed: report.failed.length,
+        skipped: report.skipped.length,
+        ...(success ? {} : { error: failure }),
+      });
     }
     cursor = page.cursor;
-    if (cursor && seenCursors.has(cursor)) throw new Error('Source returned a repeated pagination cursor');
+    if (cursor && seenCursors.has(cursor))
+      throw new Error('Source returned a repeated pagination cursor');
     if (cursor) seenCursors.add(cursor);
   } while (cursor);
   return report;
