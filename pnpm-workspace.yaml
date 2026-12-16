@@ -4,3 +4,6 @@ packages:
   - "examples/*"
 
 minimumReleaseAge: 0
+
+onlyBuiltDependencies:
+  - esbuild
