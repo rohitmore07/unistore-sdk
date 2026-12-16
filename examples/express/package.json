@@ -1,0 +1,15 @@
+{
+  "name": "@unistore/example-express",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "@unistore/core": "workspace:*",
+    "@unistore/s3": "workspace:*",
+    "@unistore/testing": "workspace:*"
+  }
+}
