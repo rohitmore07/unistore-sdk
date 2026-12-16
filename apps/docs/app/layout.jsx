@@ -5,6 +5,9 @@ import { pages } from '../lib/content';
 export const metadata = {
   title: 'Unistore Docs',
   description: 'Documentation for the unified cloud storage SDK.',
+  icons: {
+    icon: '/icon.svg',
+  },
 };
 export default function Layout({ children }) {
   const groups = [...new Set(pages.map((p) => p.group))];
